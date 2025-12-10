@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exercise Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+            margin-top: 40px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        h1 {
+            color: #d63384;
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #f093fb, #f5576c);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 1.2rem;
+        }
+        
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        @media (max-width: 900px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .card {
+            background: #fff5f7;
+            border-radius: 15px;
+            padding: 25px;
+            border-left: 5px solid #f5576c;
+        }
+        
+        h2 {
+            color: #d63384;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        h2 i {
+            font-size: 1.5rem;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #444;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border 0.3s;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: #f5576c;
+        }
+        
+        .btn {
+            background: linear-gradient(90deg, #f093fb, #f5576c);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: inline-block;
+            text-align: center;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(245, 87, 108, 0.3);
+        }
+        
+        .btn-full {
+            width: 100%;
+            padding: 15px;
+            margin-top: 10px;
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(90deg, #4CAF50, #2E7D32);
+        }
+        
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 0.9rem;
+        }
+        
+        .results {
+            margin-top: 30px;
+            max-height: 400px;
+            overflow-y: auto;
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            border: 2px solid #f0f0f0;
+        }
+        
+        .json-result {
+            font-family: 'Courier New', monospace;
+            white-space: pre-wrap;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-size: 0.9rem;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .users-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .user-card {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            border: 1px solid #e0e0e0;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .user-card:hover {
+            border-color: #f5576c;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .user-card h4 {
+            color: #d63384;
+            margin-bottom: 5px;
+        }
+        
+        .user-card code {
+            font-size: 0.8rem;
+            color: #666;
+            word-break: break-all;
+        }
+        
+        .filters {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        @media (max-width: 600px) {
+            .filters {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .log-entry {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-left: 4px solid #4CAF50;
+        }
+        
+        .log-entry h4 {
+            color: #2E7D32;
+            margin-bottom: 5px;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            color: #666;
+            font-size: 0.9rem;
+            border-top: 1px solid #eee;
+            padding-top: 20px;
+        }
+        
+        .api-link {
+            color: #f5576c;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        
+        .api-link:hover {
+            text-decoration: underline;
+        }
+        
+        .tab-container {
+            display: flex;
+            border-bottom: 2px solid #eee;
+            margin-bottom: 20px;
+        }
+        
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+        }
+        
+        .tab.active {
+            border-bottom-color: #f5576c;
+            color: #f5576c;
+            font-weight: bold;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-running"></i> Exercise Tracker</h1>
+            <p class="subtitle">FreeCodeCamp Back End Development and APIs Project</p>
+        </header>
+        
+        <div class="tab-container">
+            <div class="tab active" onclick="showTab('create')">Create User</div>
+            <div class="tab" onclick="showTab('users')">All Users</div>
+            <div class="tab" onclick="showTab('exercise')">Add Exercise</div>
+            <div class="tab" onclick="showTab('logs')">View Logs</div>
+            <div class="tab" onclick="showTab('api')">API Docs</div>
+        </div>
+        
+        <!-- TAB 1: Create User -->
+        <div id="create-tab" class="tab-content active">
+            <div class="card">
+                <h2><i class="fas fa-user-plus"></i> Create New User</h2>
+                <div class="form-group">
+                    <label for="username">Username:</label>
+                    <input type="text" id="username" placeholder="Enter username (e.g., fcc_test)">
+                </div>
+                <button class="btn btn-full" onclick="createUser()">
+                    <i class="fas fa-plus"></i> Create User
+                </button>
+                <div id="create-result" class="results" style="display: none;">
+                    <h3>Result:</h3>
+                    <div class="json-result" id="create-json"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- TAB 2: All Users -->
+        <div id="users-tab" class="tab-content">
+            <div class="card">
+                <h2><i class="fas fa-users"></i> All Users</h2>
+                <button class="btn btn-full" onclick="getAllUsers()">
+                    <i class="fas fa-sync"></i> Load All Users
+                </button>
+                <div id="users-result" class="results" style="display: none;">
+                    <h3>Users (<span id="users-count">0</span>):</h3>
+                    <div class="users-list" id="users-list"></div>
+                    <div class="json-result" id="users-json"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- TAB 3: Add Exercise -->
+        <div id="exercise-tab" class="tab-content">
+            <div class="card">
+                <h2><i class="fas fa-dumbbell"></i> Add Exercise</h2>
+                <div class="form-group">
+                    <label for="exercise-user-id">User ID:</label>
+                    <input type="text" id="exercise-user-id" placeholder="Enter user _id">
+                    <small>Click a user card to auto-fill</small>
+                </div>
+                <div class="form-group">
+                    <label for="description">Description:</label>
+                    <input type="text" id="description" placeholder="e.g., Running, Swimming, Cycling">
+                </div>
+                <div class="form-group">
+                    <label for="duration">Duration (minutes):</label>
+                    <input type="number" id="duration" placeholder="e.g., 60" min="1">
+                </div>
+                <div class="form-group">
+                    <label for="date">Date (optional):</label>
+                    <input type="date" id="date">
+                    <small>Leave empty for current date</small>
+                </div>
+                <button class="btn btn-full" onclick="addExercise()">
+                    <i class="fas fa-plus"></i> Add Exercise
+                </button>
+                <div id="exercise-result" class="results" style="display: none;">
+                    <h3>Result:</h3>
+                    <div class="json-result" id="exercise-json"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- TAB 4: View Logs -->
+        <div id="logs-tab" class="tab-content">
+            <div class="card">
+                <h2><i class="fas fa-history"></i> Exercise Logs</h2>
+                <div class="form-group">
+                    <label for="log-user-id">User ID:</label>
+                    <input type="text" id="log-user-id" placeholder="Enter user _id">
+                    <small>Click a user card to auto-fill</small>
+                </div>
+                
+                <h3 style="margin-top: 20px;">Filters (optional):</h3>
+                <div class="filters">
+                    <div class="form-group">
+                        <label for="from-date">From:</label>
+                        <input type="date" id="from-date">
+                    </div>
+                    <div class="form-group">
+                        <label for="to-date">To:</label>
+                        <input type="date" id="to-date">
+                    </div>
+                    <div class="form-group">
+                        <label for="limit">Limit:</label>
+                        <input type="number" id="limit" placeholder="e.g., 10" min="1">
+                    </div>
+                </div>
+                
+                <button class="btn btn-full" onclick="getUserLogs()">
+                    <i class="fas fa-search"></i> Get Exercise Log
+                </button>
+                
+                <div id="logs-result" class="results" style="display: none;">
+                    <h3>Exercise Log:</h3>
+                    <div id="log-summary"></div>
+                    <div id="log-entries"></div>
+                    <div class="json-result" id="logs-json"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- TAB 5: API Documentation -->
+        <div id="api-tab" class="tab-content">
+            <div class="card">
+                <h2><i class="fas fa-code"></i> API Documentation</h2>
+                
+                <h3 style="margin-top: 20px;">1. Create User</h3>
+                <p><strong>POST</strong> <code>/api/users</code></p>
+                <p><strong>Body (form-data):</strong> <code>username=fcc_test</code></p>
+                <p><strong>Response:</strong></p>
+                <pre><code>{
+  "username": "fcc_test",
+  "_id": "5fb5853f734231456ccb3b05"
+}</code></pre>
+                
+                <h3 style="margin-top: 20px;">2. Get All Users</h3>
+                <p><strong>GET</strong> <code>/api/users</code></p>
+                <p><strong>Response (array):</strong></p>
+                <pre><code>[
+  {
+    "username": "fcc_test",
+    "_id": "5fb5853f734231456ccb3b05"
+  }
+]</code></pre>
+                
+                <h3 style="margin-top: 20px;">3. Add Exercise</h3>
+                <p><strong>POST</strong> <code>/api/users/:_id/exercises</code></p>
+                <p><strong>Body (form-data):</strong></p>
+                <pre><code>description=Running
+duration=60
+date=2023-12-25 (optional)</code></pre>
+                <p><strong>Response:</strong></p>
+                <pre><code>{
+  "_id": "5fb5853f734231456ccb3b05",
+  "username": "fcc_test",
+  "description": "Running",
+  "duration": 60,
+  "date": "Mon Jan 01 1990"
+}</code></pre>
+                
+                <h3 style="margin-top: 20px;">4. Get Exercise Log</h3>
+                <p><strong>GET</strong> <code>/api/users/:_id/logs?[from][&to][&limit]</code></p>
+                <p><strong>Parameters (optional):</strong></p>
+                <ul style="margin-left: 20px; margin-bottom: 15px;">
+                    <li><code>from</code>: yyyy-mm-dd</li>
+                    <li><code>to</code>: yyyy-mm-dd</li>
+                    <li><code>limit</code>: number</li>
+                </ul>
+                <p><strong>Response:</strong></p>
+                <pre><code>{
+  "_id": "5fb5853f734231456ccb3b05",
+  "username": "fcc_test",
+  "count": 1,
+  "log": [
+    {
+      "description": "Running",
+      "duration": 60,
+      "date": "Mon Jan 01 1990"
+    }
+  ]
+}</code></pre>
+            </div>
+        </div>
+        
+        <div class="card" style="margin-top: 30px; background: #e8f4fd; border-left-color: #2196F3;">
+            <h2><i class="fas fa-check-circle"></i> FreeCodeCamp Tests Status</h2>
+            <p>All 16 tests are implemented:</p>
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin-top: 15px;">
+                <div style="background: #4CAF50; color: white; padding: 10px; border-radius: 5px; text-align: center;">
+                    ✅ Tests 1-6: Users API
+                </div>
+                <div style="background: #4CAF50; color: white; padding: 10px; border-radius: 5px; text-align: center;">
+                    ✅ Tests 7-8: Add Exercise
+                </div>
+                <div style="background: #4CAF50; color: white; padding: 10px; border-radius: 5px; text-align: center;">
+                    ✅ Tests 9-16: Exercise Logs
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Built for <a href="https://www.freecodecamp.org/" target="_blank" class="api-link">FreeCodeCamp</a> • 
+               <a href="https://github.com/freeCodeCamp/boilerplate-project-exercisetracker/" target="_blank" class="api-link">GitHub Repository</a></p>
+            <p style="margin-top: 10px;">API Base URL: <span id="apiUrl" class="api-link">Loading...</span></p>
+            <p style="margin-top: 10px; font-size: 0.8rem; color: #888;">
+                <i class="fas fa-database"></i> Storage: <span id="storageMode">Checking...</span>
+            </p>
+        </footer>
+    </div>
+
+    <script>
+        // Mostrar URL de la API
+        document.getElementById('apiUrl').textContent = window.location.origin;
+        
+        // Sistema de tabs
+        function showTab(tabName) {
+            // Ocultar todos los tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Mostrar tab seleccionado
+            document.getElementById(`${tabName}-tab`).classList.add('active');
+            event.target.classList.add('active');
+        }
+        
+        // 1. Crear usuario
+        async function createUser() {
+            const username = document.getElementById('username').value.trim();
+            const resultDiv = document.getElementById('create-result');
+            const jsonDiv = document.getElementById('create-json');
+            
+            if (!username) {
+                alert('Please enter a username');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/users', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: new URLSearchParams({ username })
+                });
+                
+                const data = await response.json();
+                jsonDiv.textContent = JSON.stringify(data, null, 2);
+                resultDiv.style.display = 'block';
+                
+                // Auto-fill user ID in other forms
+                document.getElementById('exercise-user-id').value = data._id;
+                document.getElementById('log-user-id').value = data._id;
+                
+            } catch (error) {
+                alert('Error creating user: ' + error.message);
+            }
+        }
+        
+        // 2. Obtener todos los usuarios
+        async function getAllUsers() {
+            const resultDiv = document.getElementById('users-result');
+            const jsonDiv = document.getElementById('users-json');
+            const listDiv = document.getElementById('users-list');
+            const countSpan = document.getElementById('users-count');
+            
+            try {
+                const response = await fetch('/api/users');
+                const data = await response.json();
+                
+                // Mostrar como JSON
+                jsonDiv.textContent = JSON.stringify(data, null, 2);
+                
+                // Mostrar lista de usuarios
+                listDiv.innerHTML = '';
+                data.forEach(user => {
+                    const userCard = document.createElement('div');
+                    userCard.className = 'user-card';
+                    userCard.innerHTML = `
+                        <h4>${user.username}</h4>
+                        <code>${user._id}</code>
+                    `;
+                    userCard.onclick = () => {
+                        document.getElementById('exercise-user-id').value = user._id;
+                        document.getElementById('log-user-id').value = user._id;
+                        showTab('exercise');
+                    };
+                    listDiv.appendChild(userCard);
+                });
+                
+                countSpan.textContent = data.length;
+                resultDiv.style.display = 'block';
+                
+            } catch (error) {
+                alert('Error fetching users: ' + error.message);
+            }
+        }
+        
+        // 3. Agregar ejercicio
+        async function addExercise() {
+            const userId = document.getElementById('exercise-user-id').value.trim();
+            const description = document.getElementById('description').value.trim();
+            const duration = document.getElementById('duration').value;
+            const date = document.getElementById('date').value;
+            
+            const resultDiv = document.getElementById('exercise-result');
+            const jsonDiv = document.getElementById('exercise-json');
+            
+            if (!userId || !description || !duration) {
+                alert('Please fill all required fields');
+                return;
+            }
+            
+            const formData = {
+                description,
+                duration: Number(duration)
+            };
+            
+            if (date) {
+                formData.date = date;
+            }
+            
+            try {
+                const response = await fetch(`/api/users/${userId}/exercises`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: new URLSearchParams(formData)
+                });
+                
+                const data = await response.json();
+                jsonDiv.textContent = JSON.stringify(data, null, 2);
+                resultDiv.style.display = 'block';
+                
+            } catch (error) {
+                alert('Error adding exercise: ' + error.message);
+            }
+        }
+        
+        // 4. Obtener logs de usuario
+        async function getUserLogs() {
+            const userId = document.getElementById('log-user-id').value.trim();
+            const from = document.getElementById('from-date').value;
+            const to = document.getElementById('to-date').value;
+            const limit = document.getElementById('limit').value;
+            
+            const resultDiv = document.getElementById('logs-result');
+            const jsonDiv = document.getElementById('logs-json');
+            const summaryDiv = document.getElementById('log-summary');
+            const entriesDiv = document.getElementById('log-entries');
+            
+            if (!userId) {
+                alert('Please enter a User ID');
+                return;
+            }
+            
+            // Construir URL con query parameters
+            let url = `/api/users/${userId}/logs`;
+            const params = new URLSearchParams();
+            
+            if (from) params.append('from', from);
+            if (to) params.append('to', to);
+            if (limit) params.append('limit', limit);
+            
+            const queryString = params.toString();
+            if (queryString) {
+                url += '?' + queryString;
+            }
+            
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                // Mostrar como JSON
+                jsonDiv.textContent = JSON.stringify(data, null, 2);
+                
+                // Mostrar resumen
+                summaryDiv.innerHTML = `
+                    <h3>${data.username} - ${data.count} exercise${data.count !== 1 ? 's' : ''}</h3>
+                    ${from || to || limit ? `<p>Filters: ${from ? `From: ${from} ` : ''}${to ? `To: ${to} ` : ''}${limit ? `Limit: ${limit}` : ''}</p>` : ''}
+                `;
+                
+                // Mostrar entries
+                entriesDiv.innerHTML = '';
+                if (data.log && data.log.length > 0) {
+                    data.log.forEach(exercise => {
+                        const entry = document.createElement('div');
+                        entry.className = 'log-entry';
+                        entry.innerHTML = `
+                            <h4>${exercise.description}</h4>
+                            <p><strong>Duration:</strong> ${exercise.duration} minutes</p>
+                            <p><strong>Date:</strong> ${exercise.date}</p>
+                        `;
+                        entriesDiv.appendChild(entry);
+                    });
+                } else {
+                    entriesDiv.innerHTML = '<p>No exercises found</p>';
+                }
+                
+                resultDiv.style.display = 'block';
+                
+            } catch (error) {
+                alert('Error fetching logs: ' + error.message);
+            }
+        }
+        
+        // Cargar información del servidor
+        async function loadServerInfo() {
+            try {
+                const response = await fetch('/api/status');
+                const data = await response.json();
+                document.getElementById('storageMode').textContent = data.storage;
+            } catch (error) {
+                document.getElementById('storageMode').textContent = 'Unknown';
+            }
+        }
+        
+        // Cargar todos los usuarios al inicio
+        window.onload = function() {
+            loadServerInfo();
+            getAllUsers();
+        };
+    </script>
+</body>
+</html>
